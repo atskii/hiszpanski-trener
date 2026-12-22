@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Trener Hiszpańskiego – ¿Qué hiciste tú ayer?</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #273449;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #0284c7;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px 14px 64px;
+      touch-action: manipulation;
+    }
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    h1 {
+      font-size: 1.35rem;
+      margin: 0;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 2px;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    button {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.05s;
+    }
+    button:hover { background: var(--card-2); border-color: var(--accent); }
+    button:active { transform: scale(0.98); }
+    button.active {
+      background: var(--accent-2);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+    button.ok {
+      background: rgba(34, 197, 94, 0.18);
+      border-color: var(--ok);
+      color: #bbf7d0;
+    }
+    button.warn {
+      background: rgba(245, 158, 11, 0.18);
+      border-color: var(--warn);
+      color: #fde68a;
+    }
+    .bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+    }
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 200px;
+    }
+    .progress-track {
+      flex: 1;
+      height: 8px;
+      background: var(--bg);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--ok);
+      transition: width 0.25s ease;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 16px;
+    }
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      color: var(--accent);
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    .pl-text {
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+    .es-text {
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: #e0f2fe;
+      margin-bottom: 8px;
+      min-height: 2.2rem;
+    }
+    .phonetic {
+      font-size: 0.95rem;
+      color: var(--muted);
+      font-style: italic;
+      margin-bottom: 16px;
+    }
+    .blank {
+      display: inline-block;
+      min-width: 90px;
+      border-bottom: 2px dashed var(--accent);
+      color: var(--accent);
+      text-align: center;
+      padding: 0 6px;
+      cursor: pointer;
+    }
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 8px;
+    }
+    .list-item.done {
+      border-color: rgba(34, 197, 94, 0.5);
+    }
+    .list-item.speaking {
+      border-color: var(--accent);
+      background: var(--card-2);
+    }
+    .list-es { font-weight: 600; font-size: 1.03rem; }
+    .list-pl { color: var(--muted); font-size: 0.9rem; }
+    .hint {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: 14px;
+    }
+    .hidden { display: none; }
+    kbd {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 1px 6px;
+      font-size: 0.8rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>¿Qué hiciste tú ayer? — Trener (10 zdań)</h1>
+        <div class="subtitle">Czas przeszły prosty (pretérito indefinido) + godziny</div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button id="btnSlow" title="Wolniejsze tempo mówienia">🐢 0.75x</button>
+        <button id="btnPhonetic" class="active">🗣️ Wymowa</button>
+      </div>
+    </header>
+
+    <div class="controls">
+      <button class="mode-btn active" data-mode="flashcard">1. Fiszki (mów na głos)</button>
+      <button class="mode-btn" data-mode="blanks">2. Luki (czasownik / godzina)</button>
+      <button class="mode-btn" data-mode="list">3. Lista + odtwórz całość</button>
+    </div>
+
+    <div class="bar">
+      <div class="progress-wrap">
+        <span id="progressLabel" style="font-size:0.9rem; white-space:nowrap;">Opanowane: 0 / 10</span>
+        <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
+      </div>
+      <button id="btnReset" style="padding:6px 10px; font-size:0.82rem;">Resetuj postęp</button>
+    </div>
+
+    <!-- Single-card view (flashcard & blanks) -->
+    <div id="singleView" class="card">
+      <div class="step-badge">
+        <span id="stepNum">Zdanie 1 z 10</span>
+        <span id="doneBadge" class="hidden" style="color:var(--ok);">✓ Umiem</span>
+      </div>
+      <div id="plText" class="pl-text"></div>
+      <div id="esText" class="es-text"></div>
+      <div id="phoneticText" class="phonetic"></div>
+
+      <div class="card-actions">
+        <button id="btnReveal">👁️ Pokaż / Ukryj</button>
+        <button id="btnSpeak">🔊 Posłuchaj</button>
+        <button id="btnKnow" class="ok">✓ Umiem</button>
+        <button id="btnRepeat" class="warn">↻ Powtórz</button>
+      </div>
+
+      <div class="card-actions" style="justify-content:space-between; margin-top:20px; border-top:1px solid var(--border); padding-top:14px;">
+        <button id="btnPrev">← Poprzednie</button>
+        <button id="btnNext">Następne →</button>
+      </div>
+
+      <div class="hint">
+        Skróty: <kbd>Spacja</kbd> pokaż/ukryj · <kbd>S</kbd> posłuchaj · <kbd>←</kbd> <kbd>→</kbd> zmień zdanie
+      </div>
+    </div>
+
+    <!-- Full list view -->
+    <div id="listView" class="hidden">
+      <div style="display:flex; gap:10px; margin-bottom:14px; flex-wrap:wrap;">
+        <button id="btnPlayAll">▶️ Odtwórz całość (1–10)</button>
+        <button id="btnStopAll">⏹️ Stop</button>
+      </div>
+      <div id="listContainer"></div>
+    </div>
+  </div>
+
+  <script>
+    const SENTENCES = [
+      {
+        pl: "⏰ 8:00 — Wczoraj wstałem o ósmej.",
+        es: "Ayer me levanté a las ocho.",
+        blankHtml: "Ayer <span class='blank' data-ans='me levanté'>_____</span> a las <span class='blank' data-ans='ocho'>____</span>.",
+        phonetic: "ajer me lewante a las oczo"
+      },
+      {
+        pl: "🍕☕ Zjadłem pizzę i wypiłem kawę.",
+        es: "Comí pizza y bebí café.",
+        blankHtml: "<span class='blank' data-ans='Comí'>____</span> pizza y <span class='blank' data-ans='bebí'>____</span> café.",
+        phonetic: "komi pitsa i bebi kafe"
+      },
+      {
+        pl: "⏰ 9:00 — O dziewiątej pojechałem na uczelnię.",
+        es: "A las nueve fui a la universidad.",
+        blankHtml: "A las <span class='blank' data-ans='nueve'>_____</span> <span class='blank' data-ans='fui'>___</span> a la universidad.",
+        phonetic: "a las nuewe fuj a la uniwersidad"
+      },
+      {
+        pl: "⏰ 14:00 (2:00) — O drugiej zjadłem kurczaka.",
+        es: "A las dos comí pollo.",
+        blankHtml: "A las <span class='blank' data-ans='dos'>___</span> <span class='blank' data-ans='comí'>____</span> pollo.",
+        phonetic: "a las dos komi pojo"
+      },
+      {
+        pl: "🌳 Potem spacerowałem w parku.",
+        es: "Después caminé en el parque.",
+        blankHtml: "Después <span class='blank' data-ans='caminé'>______</span> en el parque.",
+        phonetic: "despues kamine en el parke"
+      },
+      {
+        pl: "⏰ 17:00 (5:00) — O piątej uczyłem się hiszpańskiego.",
+        es: "A las cinco estudié español.",
+        blankHtml: "A las <span class='blank' data-ans='cinco'>_____</span> <span class='blank' data-ans='estudié'>_______</span> español.",
+        phonetic: "a las sinko estudie espanjol"
+      },
+      {
+        pl: "🗣️ Potem rozmawiałem z moim przyjacielem.",
+        es: "Luego hablé con mi amigo.",
+        blankHtml: "Luego <span class='blank' data-ans='hablé'>_____</span> con mi amigo.",
+        phonetic: "luego able kon mi amigo"
+      },
+      {
+        pl: "⏰ 19:00 (7:00) — O siódmej zjadłem na kolację sałatkę.",
+        es: "A las siete cené ensalada.",
+        blankHtml: "A las <span class='blank' data-ans='siete'>_____</span> <span class='blank' data-ans='cené'>____</span> ensalada.",
+        phonetic: "a las siete sene ensalada"
+      },
+      {
+        pl: "📖 Potem czytałem książkę.",
+        es: "Después leí un libro.",
+        blankHtml: "Después <span class='blank' data-ans='leí'>___</span> un libro.",
+        phonetic: "despues lei un libro"
+      },
+      {
+        pl: "⏰ 23:00 (11:00) — O jedenastej poszedłem spać.",
+        es: "A las once me fui a dormir.",
+        blankHtml: "A las <span class='blank' data-ans='once'>____</span> <span class='blank' data-ans='me fui'>______</span> a dormir.",
+        phonetic: "a las onse me fuj a dormir"
+      }
+    ];
+
+    let mode = "flashcard";
+    let idx = 0;
+    let revealed = false;
+    let slow = false;
+    let showPhonetic = true;
+    let known = new Set(JSON.parse(localStorage.getItem("es_known_v1") || "[]"));
+    let stopAllFlag = false;
+
+    const $ = (id) => document.getElementById(id);
+
+    function saveKnown() {
+      localStorage.setItem("es_known_v1", JSON.stringify([...known]));
+      const count = known.size;
+      $("progressLabel").textContent = `Opanowane: ${count} / ${SENTENCES.length}`;
+      $("progressFill").style.width = `${(count / SENTENCES.length) * 100}%`;
+    }
+
+    function pickSpanishVoice() {
+      const voices = speechSynthesis.getVoices();
+      return (
+        voices.find((v) => v.lang === "es-ES") ||
+        voices.find((v) => v.lang.startsWith("es")) ||
+        null
+      );
+    }
+
+    function speak(text, onEnd) {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "es-ES";
+      const v = pickSpanishVoice();
+      if (v) u.voice = v;
+      u.rate = slow ? 0.75 : 0.95;
+      if (onEnd) u.onend = onEnd;
+      speechSynthesis.speak(u);
+    }
+
+    function render() {
+      saveKnown();
+      const isList = mode === "list";
+      $("singleView").classList.toggle("hidden", isList);
+      $("listView").classList.toggle("hidden", !isList);
+
+      if (isList) {
+        renderList();
+        return;
+      }
+
+      const item = SENTENCES[idx];
+      $("stepNum").textContent = `Zdanie ${idx + 1} z ${SENTENCES.length}`;
+      $("doneBadge").classList.toggle("hidden", !known.has(idx));
+      $("plText").textContent = item.pl;
+
+      if (mode === "flashcard") {
+        $("esText").textContent = revealed ? item.es : "••• (powiedz na głos po hiszpańsku) •••";
+        $("esText").style.color = revealed ? "#e0f2fe" : "#64748b";
+      } else {
+        if (revealed) {
+          $("esText").textContent = item.es;
+          $("esText").style.color = "#e0f2fe";
+        } else {
+          $("esText").innerHTML = item.blankHtml;
+          $("esText").style.color = "#e0f2fe";
+          $("esText").querySelectorAll(".blank").forEach((el) => {
+            el.addEventListener("click", () => {
+              el.textContent = el.dataset.ans;
+              el.style.borderBottomStyle = "solid";
+            });
+          });
+        }
+      }
+
+      const showPh = showPhonetic && (revealed || mode === "blanks");
+      $("phoneticText").textContent = showPh ? `Wymowa: ${item.phonetic}` : "";
+    }
+
+    function renderList() {
+      const box = $("listContainer");
+      box.innerHTML = "";
+      SENTENCES.forEach((item, i) => {
+        const div = document.createElement("div");
+        div.className = "list-item" + (known.has(i) ? " done" : "");
+        div.id = `list-row-${i}`;
+        div.innerHTML = `
+          <div>
+            <div class="list-es">${i + 1}. ${item.es}</div>
+            <div class="list-pl">${item.pl}${showPhonetic ? ` · <i>${item.phonetic}</i>` : ""}</div>
+          </div>
+          <button onclick="speakRow(${i})">🔊</button>
+        `;
+        box.appendChild(div);
+      });
+    }
+
+    window.speakRow = (i) => speak(SENTENCES[i].es);
+
+    document.querySelectorAll(".mode-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".mode-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        mode = btn.dataset.mode;
+        revealed = false;
+        render();
+      });
+    });
+
+    $("btnSlow").addEventListener("click", () => {
+      slow = !slow;
+      $("btnSlow").classList.toggle("active", slow);
+    });
+
+    $("btnPhonetic").addEventListener("click", () => {
+      showPhonetic = !showPhonetic;
+      $("btnPhonetic").classList.toggle("active", showPhonetic);
+      render();
+    });
+
+    $("btnReveal").addEventListener("click", () => {
+      revealed = !revealed;
+      render();
+    });
+
+    $("btnSpeak").addEventListener("click", () => speak(SENTENCES[idx].es));
+
+    $("btnKnow").addEventListener("click", () => {
+      known.add(idx);
+      idx = (idx + 1) % SENTENCES.length;
+      revealed = false;
+      render();
+    });
+
+    $("btnRepeat").addEventListener("click", () => {
+      known.delete(idx);
+      idx = (idx + 1) % SENTENCES.length;
+      revealed = false;
+      render();
+    });
+
+    $("btnPrev").addEventListener("click", () => {
+      idx = (idx - 1 + SENTENCES.length) % SENTENCES.length;
+      revealed = false;
+      render();
+    });
+
+    $("btnNext").addEventListener("click", () => {
+      idx = (idx + 1) % SENTENCES.length;
+      revealed = false;
+      render();
+    });
+
+    $("btnReset").addEventListener("click", () => {
+      known.clear();
+      render();
+    });
+
+    $("btnPlayAll").addEventListener("click", () => {
+      stopAllFlag = false;
+      let i = 0;
+      function next() {
+        document.querySelectorAll(".list-item").forEach((el) => el.classList.remove("speaking"));
+        if (stopAllFlag || i >= SENTENCES.length) return;
+        const row = $(`list-row-${i}`);
+        if (row) row.classList.add("speaking");
+        speak(SENTENCES[i].es, () => {
+          i++;
+          setTimeout(next, 650);
+        });
+      }
+      next();
+    });
+
+    $("btnStopAll").addEventListener("click", () => {
+      stopAllFlag = true;
+      speechSynthesis.cancel();
+      document.querySelectorAll(".list-item").forEach((el) => el.classList.remove("speaking"));
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (mode === "list") return;
+      if (e.code === "Space") { e.preventDefault(); $("btnReveal").click(); }
+      if (e.key === "s" || e.key === "S") { $("btnSpeak").click(); }
+      if (e.key === "ArrowRight") { $("btnNext").click(); }
+      if (e.key === "ArrowLeft") { $("btnPrev").click(); }
+    });
+
+    speechSynthesis.onvoiceschanged = () => {};
+    render();
+  </script>
+</body>
+</html>
